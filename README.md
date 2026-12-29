@@ -1,10 +1,16 @@
 # Multi-Agent Orchestrator
 
-A local AI supervisor dropped a person’s name and invented a deadline. I redesigned the handoff so the supervisor could choose the order of the notes while the application kept control of the facts.
+**[Run the interactive workspace](https://abhi0874.github.io/multi-agent-orchestrator-case-study/)** · [Read the engineering case study](https://abhi0874.github.io/multi-agent-orchestrator-case-study/case-study.html)
+
+Enter a project name and up to 12 tasks, one per line. Choose **Supervisor + writer** for weekday order or **Writer only** for input order. Select **Run workflow** to produce a Markdown checklist. Try changing an owner in the draft. The download stays blocked until the exact task text is restored. **Inspect run** shows the handoff and file digest.
+
+The default engine runs deterministic rules in your browser. It sorts by the first English weekday in each task, with Monday first, stable ties and undated tasks last. It trims surrounding whitespace, ignores blank lines and escapes Markdown punctuation. The workspace makes no API requests with your notes. To run offline, extract the repository and open [index.html](index.html).
+
+**Optional on-device AI** appears as an available choice only if the browser reports an installed model ready through the [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The app checks the returned ID order before starting the writer and compares the draft with the required checklist. If the model changes a fact, review the blocked line or rerun using browser rules. The app has no cloud fallback.
+
+The [case study](case-study.html) documents a separate local Ollama run. The recorded model, token counts and restart checks below belong to that run. The browser workspace has its own inputs and performs no calls to the local application.
 
 ![Source notes A and B cross into Monday-first order. The supervisor returns only the IDs b,a.](assets/cover.png)
-
-**Explore offline** · Download and extract this repository, then open [index.html](index.html) in a browser. The page includes a walkthrough and an interactive file comparison. This repository contains the case study, selected evidence and verification code. It runs without a model, API key, web server or build step.
 
 [Review the plan](assets/01-review.png) · [See the reopened file](assets/05-reopened.png) · [Inspect the run record](evidence/run.json) · [Read the verifier](verify.py)
 

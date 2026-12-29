@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Agent Orchestrator · An engineering case study</title>
+<meta name="description" content="A local supervisor dropped a name and invented a deadline. Follow the redesign from two source notes to a verified Markdown file.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<a href="#main" class="skip">Skip to case study</a>
+<header class="wrap"><a class="brand" href="#top"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#ff973d"/><path d="M16 9h8v7h-8zM8 24h8v7H8zM24 24h8v7h-8zM20 16v4m-8 4v-4h16v4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Abhishesh Ramadas Shet</a>
+<nav aria-label="Case study"><a href="index.html">← Workspace</a><a href="#tour">Walkthrough</a><a href="#proof">Evidence</a></nav></header>
+<main class="wrap" id="main">
+<section class="hero" aria-labelledby="title">
+<div>
+<div class="tag"><i></i>Applied AI &nbsp;/&nbsp; Engineering case study</div>
+<h1 id="title">Multi-Agent<br>Orchestrator<span>.</span></h1>
+<p class="lead">A local AI supervisor invented a deadline. I changed what it could send to the writer, then checked the final file byte for byte.</p>
+<div class="buttons"><a class="primary" href="index.html">Try the workflow <span aria-hidden="true">↗</span></a><a class="textlink" href="#tour">See the app <span aria-hidden="true">↘</span></a></div>
+</div>
+<div class="board">
+<div class="bar mono"><span><b class="dot"></b> Recorded handoff</span><span>OPS-28</span></div>
+<div class="visual">
+<div class="col"><div class="label mono">Source notes</div>
+<div class="note warm"><b>A</b><div>Wednesday<small>Lina · Pack cables</small></div></div>
+<div class="note cool"><b>B</b><div>Monday<small>Arun · Test screens</small></div></div>
+</div>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 0 C54 0 46 100 100 100" stroke="#ffa356"/>
+<path d="M0 100 C54 100 46 0 100 0" stroke="#1c201f" stroke-width="10"/>
+<path d="M0 100 C54 100 46 0 100 0" stroke="#6ddac2"/>
+</svg>
+<div class="col"><div class="label mono">Writer receives</div>
+<div class="note cool"><b>B</b><div>Monday<small>Arun · Test screens</small></div></div>
+<div class="note warm"><b>A</b><div>Wednesday<small>Lina · Pack cables</small></div></div>
+</div>
+</div>
+<div class="command"><span>Supervisor output</span><code>{"order":"b,a"}</code></div>
+<p class="boardfoot">The host reorders the original lines. Only the IDs travel through the supervisor’s reply.</p>
+</div>
+</section>
+<dl class="metrics" aria-label="OPS-28 recorded results">
+<div><dt>Model turns</dt><dd>2</dd></div><div><dt>Tokens in and out</dt><dd>1,256</dd></div><div><dt>Approved file</dt><dd>88 <small>bytes</small></dd></div><div><dt>Generations on reopen</dt><dd>0</dd></div>
+</dl>
+<section id="design" class="chapter">
+<div class="tag">01 &nbsp; / &nbsp; Design decision</div>
+<h2>What should a supervisor be allowed to say?</h2>
+<div class="split">
+<article><h3>When the brief lost an owner</h3>
+<p>In an early test, Noor was to label crates on Monday and Leo was to count sensors on Thursday. The supervisor’s brief for LAB-42 ended with an extra instruction.</p>
+<blockquote>“Due Friday.”</blockquote>
+<p>The supervisor also left out Leo. The host caught the missing name and stopped before the writer ran. The invented deadline showed how much freedom a summary gave the model.</p>
+</article>
+<article><h3>Give the model one decision</h3>
+<p>I limited the supervisor to ordering two source IDs. In a new test, OPS-28, it selected <code>b,a</code>. The host checked the selection and gave the writer the original sentences in that order.</p>
+<div class="lines"><p><b>B</b> On Monday Arun will test the screens.</p><p><b>A</b> On Wednesday Lina will pack the cables.</p></div>
+<p>The host checked the writer’s Markdown against the expected facts and format. A person then approved that exact version for download.</p>
+</article>
+</div>
+<aside><strong>Why use a model to sort two days?</strong> A simple function could sort them. The small task makes every fact easy to audit while testing the boundary between two model roles. These examples use different inputs and establish no performance advantage.</aside>
+</section>
+<section id="tour" class="chapter">
+<div class="tag">02 &nbsp; / &nbsp; Product walkthrough</div>
+<h2>From review to restart</h2>
+<p class="intro">Three screenshots from the local app. One Mistral Small 3.2 24B model ran both roles in sequence through Ollama 0.40.24 on a Mac.</p>
+<div class="tabs" role="group" aria-label="Choose recorded screen">
+<button aria-pressed="true">1. Review plan</button><button aria-pressed="false">2. Inspect result</button><button aria-pressed="false">3. Reopen file</button>
+</div>
+<figure>
+<figcaption aria-live="polite" id="caption">Review the source notes, model and limits before confirming the run in Terminal.</figcaption>
+<a class="shot" target="_blank" rel="noopener" href="assets/01-review.png" aria-label="View full screenshot in a new tab"><img width="1440" height="970" src="assets/01-review.png" alt="New Run showing the supervised local checklist and its limits"></a>
+</figure>
+<p class="hint">Select the screenshot to open it at full size.</p>
+</section>
+<section class="chapter" id="proof">
+<div class="tag">03 &nbsp; / &nbsp; File integrity</div>
+<h2>Did the file survive a restart?</h2>
+<p class="intro">The original download and the copy from Run History matched. Compare them in your browser, then add one space to an in-memory copy to see why the exact bytes matter.</p>
+<div class="proof">
+<div><div class="mono">Approved · setup.md</div><pre id="document"></pre>
+<div class="downloads"><a href="evidence/setup.md" download="setup.md">Download original</a><a href="evidence/reopened.md" download="reopened.md">Download reopened file</a></div></div>
+<div class="check"><div class="mono">SHA-256 · <span id="sample">Reopened copy</span></div>
+<output id="digest"></output>
+<div id="status" role="status">Checking embedded copies…</div>
+<button id="change" disabled>Add one space</button></div>
+</div>
+<p class="hint">This comparison uses embedded copies of both downloads. The files stay untouched. <a href="evidence/run.json" download="run.json">Download the run record</a></p>
+</section>
+<section class="chapter scope" aria-labelledby="scope">
+<div><div class="tag">04 &nbsp; / &nbsp; Scope</div><h2 id="scope">What this build covers</h2></div>
+<div><p>I built the local service in Python and the browser interface in TypeScript. The app keeps a record of requests and decisions. All 50 files in the supervised run stayed unchanged through the restart.</p>
+<p>Live testing covered two fixed checklists with synthetic notes. A <a href="evidence/maintenance.md" download="maintenance.md">direct writer run</a> produced OPS-17. The supervised UI run produced OPS-28 in 18 local requests, including two generations, with $0 in provider fees.</p>
+<p>This is a developer build. Open-ended prompts, live research and coding, cloud keys and hybrid routing are outside the verified scope. This page replays recorded evidence offline.</p></div>
+</section>
+</main>
+<footer class="wrap"><span>Abhishesh Ramadas Shet &nbsp; / &nbsp; December 2026</span><a href="#top">Back to top ↑</a></footer>
+<script src="case.js"></script>
+</body>
+</html>
