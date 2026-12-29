@@ -13,6 +13,20 @@ def check(ok, message):
         raise SystemExit("FAIL – " + message)
 
 
+def verify_web_outputs(source):
+    # Each value is the digest displayed when the browser approved that file.
+    samples = (
+        ("liquid-writer.md", "ab", "bfa785b07d0e0b8b7f3a29442222beecae328b20bfdc49d3034c9a1a72788cea"),
+        ("liquid-supervised.md", "ba", "7c6810e0569782cf9637991fc5de6d9b9d307cf53ec584bbdef17189a2b703db"),
+    )
+    for name, order, digest in samples:
+        lines = ["# OPS-28"] + ["- [ ] " + source[key] for key in order]
+        data = (ROOT / name).read_bytes()
+        check(data == "\n".join(lines).encode("utf-8"), f"{name} content or order changed")
+        check(len(data) == 98 and sha256(data).hexdigest() == digest, f"{name} digest mismatch")
+        print(f"Liquid  {name} · {len(data)} bytes · order {order.upper()} · digest matched")
+
+
 def verify():
     raw = (ROOT / "run.json").read_bytes()
     check(sha256(raw).hexdigest() ==
@@ -52,6 +66,7 @@ def verify():
           "Unexpected restart operations")
     print("OPS-28  Approved and reopened documents match · 88 bytes")
     print("SHA-256", EXPECTED)
+    verify_web_outputs(run["source"])
 
 
 if __name__ == "__main__":
