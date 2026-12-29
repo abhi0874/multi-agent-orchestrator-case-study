@@ -4,9 +4,24 @@
 
 Enter a project name and up to 12 tasks, one per line. Choose **Supervisor + writer** for weekday order or **Writer only** for input order. Select **Run workflow** to produce a Markdown checklist. Try changing an owner in the draft. The download stays blocked until the exact task text is restored. **Inspect run** shows the handoff and file digest.
 
-The default engine runs deterministic rules in your browser. It sorts by the first English weekday in each task, with Monday first, stable ties and undated tasks last. It trims surrounding whitespace, ignores blank lines and escapes Markdown punctuation. The workspace makes no API requests with your notes. To run offline, extract the repository and open [index.html](index.html).
+The default engine runs deterministic rules in your browser. It sorts by the first English weekday in each task, with Monday first, stable ties and undated tasks last. It trims surrounding whitespace, ignores blank lines and escapes Markdown punctuation. Browser rules make no API requests with your notes. To run offline, extract the repository and open [index.html](index.html).
 
 **Optional on-device AI** appears as an available choice only if the browser reports an installed model ready through the [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The app checks the returned ID order before starting the writer and compares the draft with the required checklist. If the model changes a fact, review the blocked line or rerun using browser rules. The app has no cloud fallback.
+
+## Live AI with your own OpenRouter account
+
+Select **Live AI · Bring your own key** under Engine. Choose either Gemma 4 31B through Google AI Studio or LFM3 1.7B through Liquid. Use synthetic examples only. OpenRouter and the selected provider may retain or train on submitted data. Review [OpenRouter data handling](https://openrouter.ai/docs/guides/privacy/data-collection) before connecting.
+
+- **Sign in with OpenRouter** opens [OpenRouter authorization](https://openrouter.ai/docs/guides/overview/auth/oauth) in a separate tab. Keep the $0.01 key limit and one-hour expiration. Return to the original tab to review the requests. A temporary worker holds the key in memory for up to ten minutes. Leaving the page or disconnecting clears that session. To invalidate the key at the provider, [revoke it on OpenRouter](https://openrouter.ai/settings/keys). The site has no key input or application backend.
+- **Existing key in Terminal** lets the visitor keep an existing OpenRouter key outside the browser. Download the reviewed request and the [runner](openrouter.js) into the same directory. Save the runner as `mao-run.cjs`. Review the code and run `node mao-run.cjs mao-request.json` with Node.js 22 or newer. Check the printed request bodies, type `SEND`, then supply the key at the hidden prompt. Import the resulting `mao-result-*.json` in the original tab. Treat both files as private. The page checks the request ID, role sequence, usage, handoff and output. Imported receipts are self-reported.
+
+Each invocation uses a 90-second deadline, one model and one [fixed provider route](https://openrouter.ai/docs/guides/routing/provider-selection). Only free endpoints are requested. The app checks the key and the route before each inference and sets maximum input, output and per-request prices to zero. The key limit is separate from the routing policy. No automatic retry or paid fallback is configured. Cancellation cannot recall data already sent.
+
+For a supervised run the first prompt contains only IDs and weekdays. The writer receives the project heading and tasks only if the model returns the exact approved order. Writer-only mode sends just the writer prompt. The writer produces a Markdown file, checked against the source lines after normalizing line endings and one optional final newline. Review the draft before downloading. If delivery is uncertain, check [OpenRouter activity](https://openrouter.ai/activity) before starting another run.
+
+**Verification scope.** The sign-in and Terminal flows were tested with simulated provider responses. Live model generation is unverified. The free routes are pinned to specific catalog entries and will stop if those entries change. An unavailable route or a rejected account never silently switches engines.
+
+## Recorded local run
 
 The [case study](case-study.html) documents a separate local Ollama run. The recorded model, token counts and restart checks below belong to that run. The browser workspace has its own inputs and performs no calls to the local application.
 

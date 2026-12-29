@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <title>Multi-Agent Orchestrator · Checklist workspace</title>
@@ -14,7 +14,9 @@
       content="Turn your own task notes into a checked Markdown file. Compare supervisor and writer workflows, edit the draft and test what happens when a fact changes."
     />
     <link rel="stylesheet" href="workspace.css" />
+    <script defer src="openrouter.js"></script>
     <script defer src="workspace.js"></script>
+    <script defer src="cloud-ui.js"></script>
   </head>
   <body>
     <a class="skip" href="#workspace">Skip to workspace</a>
@@ -54,8 +56,8 @@
         <div class="eyebrow"><i></i> Browser workspace</div>
         <h1>Multi-Agent Orchestrator<span>.</span></h1>
         <p>
-          Turn notes into a weekly checklist. Try the example or enter your own
-          tasks.
+          Turn notes into a weekly checklist. Run locally or
+          <a id="chooseAI" href="#engine">try live AI with OpenRouter</a>.
         </p>
       </div>
       <noscript
@@ -124,22 +126,104 @@ On Monday Arun will test the screens.</textarea>
               Monday first. Tasks without a weekday follow in input order.
             </p>
           </fieldset>
-          <div class="actions">
-            <button class="go" id="run" type="submit">
-              Run workflow <span aria-hidden="true">→</span></button
-            ><button type="button" class="plain" id="resetForm">Reset</button>
-          </div>
-          <p role="alert" id="problem" hidden></p>
           <div class="engine">
-            <label for="engine">Engine</label
-            ><select id="engine">
+            <label for="engine">Engine</label>
+            <select id="engine">
               <option value="rules">Browser rules</option>
               <option value="ai" disabled>On-device AI unavailable</option>
+              <option value="cloud">Live AI · Bring your own key</option>
             </select>
           </div>
           <p class="mini" id="engineHint">
             Uses sorting and formatting rules. No AI calls or API key.
           </p>
+          <section id="cloud" hidden aria-labelledby="cloudTitle">
+            <h3 id="cloudTitle">Live AI · OpenRouter</h3>
+            <div class="cloudRow">
+              <label for="method">Connection</label>
+              <select id="method">
+                <option value="signin">Sign in with OpenRouter</option>
+                <option value="local">Existing key in Terminal</option>
+              </select>
+            </div>
+            <div class="cloudRow">
+              <label for="model">Model</label>
+              <select id="model">
+                <option value="gemma">Gemma 4 31B · Google AI Studio</option>
+                <option value="liquid">LFM3 1.7B · Liquid</option>
+              </select>
+            </div>
+            <div id="signinPanel">
+              <p>
+                OpenRouter creates a key. Keep the
+                <strong>$0.01 key limit</strong> and
+                <strong>1-hour expiry</strong>. This demo only requests free
+                routes. The key stays in a temporary browser worker for up to 10
+                minutes.
+              </p>
+              <div class="connection">
+                <a id="login" hidden target="_blank" rel="noopener noreferrer"
+                  >Connect OpenRouter ↗</a
+                >
+                <button id="disconnect" type="button" hidden>Disconnect</button>
+                <button id="reconnect" type="button" hidden>Reconnect</button>
+              </div>
+              <p id="connectionState" role="status"></p>
+              <p class="mini">
+                Disconnect clears the session. You can also
+                <a
+                  href="https://openrouter.ai/settings/keys"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >revoke the key at OpenRouter</a
+                >.
+              </p>
+            </div>
+            <div id="localPanel" hidden>
+              <p>
+                Use Node.js 22+ on your computer. Enter the key only at the
+                hidden Terminal prompt. No local server or package install is
+                needed.
+              </p>
+              <ol>
+                <li>Review and download the request below.</li>
+                <li>
+                  Save the
+                  <a href="openrouter.js" download="mao-run.cjs"
+                    >local runner</a
+                  >
+                  in the same folder. Review it and run
+                  <code>node mao-run.cjs mao-request.json</code>
+                </li>
+                <li>Approve in Terminal and import the result in this tab.</li>
+              </ol>
+              <label id="importWrap" hidden
+                >Import result JSON<input
+                  type="file"
+                  id="importResult"
+                  accept=".json,application/json"
+              /></label>
+            </div>
+            <p class="caution">
+              Use synthetic data. OpenRouter and the selected provider may log
+              your inputs and outputs or use them for training.
+              <a
+                href="https://openrouter.ai/docs/guides/privacy/data-collection"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Data handling ↗</a
+              >
+            </p>
+          </section>
+          <div class="actions">
+            <button class="go" id="run" type="submit">
+              <span id="runLabel">Run workflow</span
+              ><span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="plain" id="resetForm">Reset</button>
+          </div>
+          <p role="alert" id="problem" hidden></p>
+          <p id="cloudStatus" hidden role="status"></p>
         </form>
         <section id="results" class="panel dark" aria-labelledby="resultTitle">
           <div class="line">
@@ -212,8 +296,9 @@ On Monday Arun will test the screens.</textarea>
         <div>
           <h2>Where do my notes go?</h2>
           <p>
-            The page processes your tasks in this tab. It sends no task data to
-            a server and keeps no run history. Download a file to keep it.
+            Browser rules and on-device AI keep tasks in this tab. Live AI sends
+            the reviewed prompts to OpenRouter and your selected provider only
+            after approval.
           </p>
         </div>
         <div>
@@ -233,6 +318,25 @@ On Monday Arun will test the screens.</textarea>
           </p>
         </div>
       </section>
+      <dialog id="review" aria-labelledby="reviewTitle">
+        <form method="dialog">
+          <div class="eyebrow">Transfer review</div>
+          <h2 id="reviewTitle">Review your AI run</h2>
+          <p id="recipient"></p>
+          <p id="limits"></p>
+          <p class="caution">
+            Use synthetic notes only. Both services may retain inputs and
+            outputs or use them for training. A request that has already left
+            your device cannot be recalled.
+          </p>
+          <div id="payloads"></div>
+          <div class="actions">
+            <button id="back" type="button" class="plain" autofocus>
+              Cancel</button
+            ><button id="send" class="go" type="button">Confirm</button>
+          </div>
+        </form>
+      </dialog>
     </main>
     <footer class="wrap line">
       <span>Abhishesh Ramadas Shet</span

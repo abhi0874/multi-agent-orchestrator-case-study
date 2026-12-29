@@ -208,6 +208,7 @@ function release() {
   blobUrl = null;
 }
 function invalidate() {
+  window.cloudUI?.invalidate();
   active?.abort();
   active = null;
   current = null;
@@ -291,7 +292,7 @@ async function ask(prompt, signal) {
   }
 }
 
-async function run(p, signal) {
+async function run(p, signal, external) {
   let ids = p.sorted.map((r) => r.id);
   const trace = [];
   if (p.team && p.ai) {
@@ -307,6 +308,7 @@ async function run(p, signal) {
     );
     ids = reply.split(",").map((id) => id.trim());
   }
+  if (external && p.team) ids = external.order;
   const rows = handoff(p, ids);
   trace.push(
     p.team
@@ -321,7 +323,23 @@ async function run(p, signal) {
   );
   const expected = ["# " + escapeText(p.name), ...rows.map(bullet)].join("\n");
   let output = expected;
-  if (p.ai) {
+  if (external) {
+    output = external.output;
+    trace.unshift(external.source);
+    for (const r of external.receipts)
+      trace.push(
+        r.role +
+          " · " +
+          r.provider +
+          " · " +
+          r.model +
+          " · " +
+          r.input +
+          " in / " +
+          r.output +
+          " out · $0 reported",
+      );
+  } else if (p.ai) {
     get("phase").textContent = "Writer is preparing the Markdown file…";
     const data = {
       heading: escapeText(p.name),
@@ -423,17 +441,35 @@ editor.onsubmit = async (event) => {
     (p.name ? notes : project).focus();
     return;
   }
+  if (engine.value === "cloud") {
+    if (window.cloudUI) window.cloudUI.review(p);
+    else {
+      get("problem").textContent =
+        "Live AI could not load. Reload the workspace.";
+      get("problem").hidden = false;
+    }
+    return;
+  }
+  await runAndDisplay(p);
+};
+async function runAndDisplay(p, externalRun) {
+  if (active) return;
   const controller = new AbortController();
   active = controller;
-  const timer = setTimeout(() => controller.abort(), 45000);
+  const timer = setTimeout(
+    () => controller.abort(),
+    externalRun ? 92000 : 45000,
+  );
   get("run").disabled = true;
   display("running");
   badge("Running");
   get("announce").textContent = "Running workflow.";
   try {
-    const result = await run(p, controller.signal);
+    const external = externalRun ? await externalRun(controller.signal) : null;
+    const result = await run(p, controller.signal, external);
     if (active !== controller) return;
     current = result;
+    if (external) get("details").open = true;
     draft.value = current.output;
     get("file").textContent = current.filename;
     for (const message of current.trace) {
@@ -454,7 +490,9 @@ editor.onsubmit = async (event) => {
     badge("Stopped", true);
     get("problem").hidden = false;
     get("problem").textContent = controller.signal.aborted
-      ? "Run timed out. Choose Browser rules or try fewer tasks."
+      ? externalRun
+        ? "Run timed out. Check OpenRouter activity before trying again."
+        : "Run timed out. Choose Browser rules or try fewer tasks."
       : error instanceof WorkflowError
         ? error.message
         : "Run stopped. Try fewer tasks or choose Browser rules.";
@@ -463,9 +501,10 @@ editor.onsubmit = async (event) => {
     if (active === controller) {
       active = null;
       get("run").disabled = false;
+      window.cloudUI?.sync();
     }
   }
-};
+}
 draft.oninput = inspect;
 get("resetDraft").onclick = () => {
   draft.value = current.output;
