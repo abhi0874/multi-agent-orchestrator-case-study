@@ -1,0 +1,77 @@
+{
+  "model": "mistral-small3.2:24b",
+  "ollama": "0.40.24",
+  "OPS-17": {
+    "writer": {
+      "document": "# OPS-17\n- Mira will inspect the pump on Tuesday\n- Dev will replace the filter on Friday"
+    },
+    "tokens": {
+      "inputs": 628,
+      "outputs": 32,
+      "cumulative": 660
+    }
+  },
+  "LAB-42": {
+    "rejected": {
+      "assignment": "Noor, draft a note for LAB-42: Monday crate labeling, Thursday sensor counting. Include a two-action Markdown checklist: [ ] Label crates, [ ] Count sensors. Due Friday."
+    }
+  },
+  "OPS-28": {
+    "source": {
+      "a": "On Wednesday Lina will pack the cables.",
+      "b": "On Monday Arun will test the screens."
+    },
+    "supervisor": {
+      "order": "b,a"
+    },
+    "writer_input": [
+      "On Monday Arun will test the screens.",
+      "On Wednesday Lina will pack the cables."
+    ],
+    "writer": {
+      "document": "# OPS-28\n- Arun will test the screens on Monday\n- Lina will pack the cables on Wednesday"
+    },
+    "tokens": {
+      "supervisor": {
+        "inputs": 595,
+        "outputs": 7,
+        "cumulative": 602
+      },
+      "writer": {
+        "inputs": 620,
+        "outputs": 34,
+        "cumulative": 1256
+      }
+    },
+    "requests": [
+      "metadata",
+      "metadata",
+      "metadata",
+      "metadata",
+      "load",
+      "metadata",
+      "metadata",
+      "render",
+      "metadata",
+      "metadata",
+      "generation",
+      "metadata",
+      "metadata",
+      "render",
+      "metadata",
+      "metadata",
+      "generation",
+      "metadata"
+    ],
+    "decision": "approved",
+    "sha256": "f628812152930d0849669a665b43752a7c3ed3aa8b22d68632aab9cedba6ec1d",
+    "restart": {
+      "requests": [
+        "pair",
+        "history",
+        "inspect"
+      ],
+      "sha256": "f628812152930d0849669a665b43752a7c3ed3aa8b22d68632aab9cedba6ec1d"
+    }
+  }
+}
